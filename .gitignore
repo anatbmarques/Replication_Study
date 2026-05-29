@@ -4,6 +4,7 @@
 
 # RStudio
 .Rproj.user/
+*.Rproj
 
 # caches
 cache/
