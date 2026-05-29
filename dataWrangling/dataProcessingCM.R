@@ -4,8 +4,12 @@ library(readxl)
 # Note: I've kept the estimates data in wide form since we need to 
 # keep record of the participants/all their guesses for bootstrapping
 
-estimates <- read_excel("Documents/testDataCM.xlsx") 
-trueVals <- read_excel("Documents/testDataCM.xlsx", sheet="trueVals")
+# estimates <- read_excel("Documents/testDataCM.xlsx") 
+# trueVals <- read_excel("Documents/testDataCM.xlsx", sheet="trueVals")
+
+# I have changed the path based on where I have stored testDataCM in the repo - Sian
+estimates <- read_excel("dataWrangling/testDataCM.xlsx") 
+trueVals <- read_excel("dataWrangling/testDataCM.xlsx", sheet="trueVals")
 
 # Since in wide form, need to be able to filter columns by chart type
 T1trueVals <- filter(trueVals, trueVals$chartType == 1)
@@ -69,3 +73,68 @@ allMidmeans <- bind_rows(T1fig13, T2fig13, .id = "chartType")
 allMeans <- data.frame(T1mean, T2mean) %>% 
   rename(t1 = T1mean, t2 = T2mean) %>%
   pivot_longer(everything(), names_to = "chartType", values_to = "mean")
+
+#### Bootstrapping ####
+
+# creates a blank matrix
+# 1000 rows, one per bootstrap
+# 2 columns, one per chart type
+bootMeans <- matrix(NA, 1000, 2)
+
+# repeat resampling process 1000 times
+for(b in 1:1000){
+  
+  rows <- sample(
+    1:nrow(T1errors), # choose from all participants (rows)
+    size = nrow(T1errors), # choose the same number as their are participants 
+    replace = TRUE # # allow repeats 
+  )
+  
+  # apply resampling to both chart types
+  # basically take the errors from the same rows i.e., participants, from the bootstrap 
+  boot_T1 <- T1errors[rows, ] 
+  boot_T2 <- T2errors[rows, ]
+  
+  # take midmeans across bootstrapped participants then take the mean of these midmeans
+  bootMeans[b,1] <- mean(calcMidmeans(boot_T1))
+  bootMeans[b,2] <- mean(calcMidmeans(boot_T2))
+}
+
+
+## Inference ##
+
+# standard error
+apply(bootMeans,2,sd)
+# C.Is
+apply(bootMeans,2,quantile,c(0.025,0.975)) # finding central 95% of bootstrap estimates 
+
+
+#### Bootstrapping for more than two types of chart ####
+
+errorsList <- list(
+  t1 = T1errors,
+  t2 = T2errors
+  # t3 =
+  # t4 =
+  # t5 =
+)
+
+n_types <- length(errorsList)
+B <- 1000
+bootMeans <- matrix(NA, B, n_types)
+
+for(b in 1:B){
+  
+  rows <- sample(
+    1:nrow(errorsList[[1]]),
+    size = nrow(errorsList[[1]]),
+    replace = TRUE
+  )
+  
+  for(t in 1:n_types){
+    
+    boot_sample <- errorsList[[t]][rows, ]
+    
+    bootMeans[b, t] <- mean(calcMidmeans(boot_sample))
+  }
+}
