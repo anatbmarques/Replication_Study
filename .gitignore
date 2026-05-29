@@ -9,3 +9,5 @@
 # caches
 cache/
 *_cache/
+
+.DS_Store
