@@ -115,15 +115,6 @@ for(b in 1:1000){
   bootMeans[b,2] <- mean(calcMidmeans(boot_T2))
 }
 
-
-## Inference ##
-
-# standard error
-apply(bootMeans,2,sd)
-# C.Is
-apply(bootMeans,2,quantile,c(0.025,0.975)) # finding central 95% of bootstrap estimates 
-
-
 #### Bootstrapping for more than two types of chart ####
 
 errorsList <- list(
@@ -141,16 +132,26 @@ bootMeans <- matrix(NA, B, n_types)
 for(b in 1:B){
   
   rows <- sample(
-    1:nrow(errorsList[[1]]),
-    size = nrow(errorsList[[1]]),
-    replace = TRUE
+    1:nrow(errorsList[[1]]), # choose from all participants (rows)
+    size = nrow(errorsList[[1]]), # choose the same number as their are participants
+    replace = TRUE # allow replacement
   )
   
   for(t in 1:n_types){
     
-    boot_sample <- errorsList[[t]][rows, ]
+    boot_sample <- errorsList[[t]][rows, ] # apply resampling to all chart types
     
-    bootMeans[b, t] <- mean(calcMidmeans(boot_sample))
+    bootMeans[b, t] <- mean(calcMidmeans(boot_sample)) # take midmeans across bootstrapped participants then take the mean of these midmeans
   }
 }
 
+## Inference ##
+
+# standard error
+apply(bootMeans,2,sd)
+
+# C.Is
+apply(bootMeans,2,quantile,c(0.025,0.975)) # finding central 95% of bootstrap estimates 
+
+T1mean
+T2mean
