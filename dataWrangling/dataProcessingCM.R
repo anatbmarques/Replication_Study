@@ -3,6 +3,8 @@ library(readxl)
 
 #### Data Cleaning ####
 
+# test 
+
 # load data
 dataClose <- read_csv("walkthroughData/Walkthrough CM- Close Replication_May 31, 2026_18.06-2.csv")
 dataBallot <- read.csv("walkthroughData/Walkthrough CM- Ballot Maps_May 31, 2026_18.10.csv")
