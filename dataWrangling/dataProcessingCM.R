@@ -1,6 +1,21 @@
 library(tidyverse)
 library(readxl)
 
+#### Data Cleaning ####
+
+# load data
+dataClose <- read_csv("walkthroughData/Walkthrough CM- Close Replication_May 31, 2026_18.06-2.csv")
+dataBallot <- read.csv("walkthroughData/Walkthrough CM- Ballot Maps_May 31, 2026_18.10.csv")
+
+# remove columns and rows to just get the answers
+dataClose <- dataClose[ -c(1:30,81) ] %>% slice(3:n())
+dataBallot <- dataBallot[ -c(1:30,79) ] %>% slice(3:n())
+
+view(dataClose)
+view(dataBallot)
+
+#### Errors and Midmeans ####
+
 # Note: I've kept the estimates data in wide form since we need to 
 # keep record of the participants/all their guesses for bootstrapping
 
@@ -138,3 +153,4 @@ for(b in 1:B){
     bootMeans[b, t] <- mean(calcMidmeans(boot_sample))
   }
 }
+
