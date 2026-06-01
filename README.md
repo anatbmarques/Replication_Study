@@ -4,9 +4,24 @@
 *Oluwatobiloba Oke (Tobi.Oke@citystgeorges.ac.uk)*  
 *Siân Phillips (sian.phillips@city.ac.uk)*   
 
-This repository contains supplementary materila for *Graphical Perception Replication Study*.
+This repository contains supplementary materila for *Graphical Perception Replication Study*, which consists of:
+- [README.md](README.md): which describes the stimuli generation, analyses from the study using R code and the associated outputs.
+- Stimuli and how it was generated  
+- Data from the study
+- [dataWrangling/](dataWrangling/): Analysis code
+- Output from the anlysis, including code and figures  
 
-This repository contains:
-- README.md  
-- data   
-- stimuli     
+## Stimuli 
+The study uses two types of stimuli.
+
+### Close Replication: 
+The close replication reproduces the position-length experiment from *Graphical perception: Theory, experimentation, and application to the development of graphical methods.* \[[1](#cleveland1984)\].
+
+### Conceptual Replication:
+The conceptual replication analyses the perceptual tasks of position and length comparison through a similar examination of the BallotMaps visualisation idiom \[[2](#wood2011)\].
+
+References
+==========
+
+1.  <a name="cleveland1984"></a>Cleveland, W. S., & McGill, R. (1984). Graphical perception: Theory, experimentation, and application to the development of graphical methods. Journal of the American statistical association, 79(387), 531-554.
+2.  <a name="wood2011"></a>Wood, J., Badawood, D., Dykes, J., & Slingsby, A. (2011). BallotMaps: Detecting name bias in alphabetically ordered ballot papers. IEEE Transactions on Visualization and Computer Graphics, 17(12), 2384-2391.
