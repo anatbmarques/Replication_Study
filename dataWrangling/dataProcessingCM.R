@@ -14,6 +14,8 @@ dataBallot <- dataBallot[ -c(1:30,79) ] %>% slice(3:n())
 view(dataClose)
 view(dataBallot)
 
+
+
 #### Errors and Midmeans ####
 
 # Note: I've kept the estimates data in wide form since we need to 
@@ -89,6 +91,8 @@ allMeans <- data.frame(T1mean, T2mean) %>%
   rename(t1 = T1mean, t2 = T2mean) %>%
   pivot_longer(everything(), names_to = "chartType", values_to = "mean")
 
+
+
 #### Bootstrapping ####
 
 # creates a blank matrix
@@ -145,7 +149,9 @@ for(b in 1:B){
   }
 }
 
-## Inference ##
+
+
+#### Inference ####
 
 # standard error
 apply(bootMeans,2,sd)
@@ -155,3 +161,40 @@ apply(bootMeans,2,quantile,c(0.025,0.975)) # finding central 95% of bootstrap es
 
 T1mean
 T2mean
+
+cor(bootMeans) # calculate correlation coefficients
+
+
+
+#### Checking if bootstrap distribution is approximately multivariate normal ####
+
+# if doing what C&M describe ->
+# check the marginal distributions (each column of bootMeans).
+
+hist(bootMeans[,1])
+hist(bootMeans[,2])
+
+# QQ plots for each bootstrap mean
+# if points lie roughly on the line, the marginal distribution is approximately normal
+par(mfrow = c(1, 2))
+
+qqnorm(bootMeans[,1], main = "T1 bootstrap means")
+qqline(bootMeans[,1])
+
+qqnorm(bootMeans[,2], main = "T2 bootstrap means")
+qqline(bootMeans[,2])
+
+# QQ plots of linear combinations
+# if these also look approximately straight, that's evidence for multivariate normality
+diff12 <- bootMeans[,1] - bootMeans[,2]
+# sum12 <- bootMeans[,1] + bootMeans[,2]
+
+qqnorm(diff12,
+       main = "T1 - T2")
+qqline(diff12)
+
+# scatter plots
+# for a multivariate normal distribution, points should be roughly elliptical
+pairs(bootMeans)
+
+
