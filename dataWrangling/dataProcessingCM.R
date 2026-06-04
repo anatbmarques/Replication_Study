@@ -138,27 +138,6 @@ meanVec <- sapply(
 )
 
 
-# figure 13 data
-allMidmeans <- bind_rows(
-  lapply(seq_along(chartTypes), function(i){
-    
-    data.frame(
-      chartType = paste0("T", chartTypes[i]),
-      truePercent = trueValsList[[i]]$trueRatio,
-      midmeanLogError = midmeanList[[i]]
-    )
-    
-  })
-)
-write.csv(allMidmeans, 'walkthroughData/allMidemans.csv')
-
-# figure 16 data
-allMeans <- data.frame(
-  chartType = names(meanVec),
-  mean = meanVec
-)
-write.csv(allMeans, 'walkthroughData/allMeans.csv')
-
 #### Bootstrapping ####
 
 errorsList <- errorList
@@ -196,11 +175,36 @@ for(b in 1:B){
 apply(bootMeans,2,sd)
 
 # C.Is
-apply(bootMeans,2,quantile,c(0.025,0.975)) # finding central 95% of bootstrap estimates 
+ci <- apply(bootMeans,2,quantile,c(0.025,0.975)) # finding central 95% of bootstrap estimates 
 
 allMeans
 
 cor(bootMeans) # calculate correlation coefficients
+
+
+#### data for figures ####
+# figure 13 data
+allMidmeans <- bind_rows(
+  lapply(seq_along(chartTypes), function(i){
+    
+    data.frame(
+      chartType = paste0("T", chartTypes[i]),
+      truePercent = trueValsList[[i]]$trueRatio,
+      midmeanLogError = midmeanList[[i]]
+    )
+    
+  })
+)
+write.csv(allMidmeans, 'walkthroughData/allMidemans.csv')
+
+# figure 16 data
+allMeans <- data.frame(
+  chartType = names(meanVec),
+  mean = meanVec,
+  x1 = ci[1,],
+  x2 = ci[2,]
+)
+write.csv(allMeans, 'walkthroughData/allMeans.csv')
 
 
 
