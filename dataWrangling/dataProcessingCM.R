@@ -1,9 +1,21 @@
+############################################################  
+##  Title: Data Wrangling for Graphical Perception study  ##
+##  Date: 04/06/2026                                      ##
+##  Authors:                                              ##
+##    Katie Grive (Katie.Grieve@citystgeorges.ac.uk)      ##
+##    Ana Marques (Ana.Marques@citystgeorges.ac.uk)       ##
+##    Oluwatobiloba Oke (Tobi.Oke@citystgeorges.ac.uk)    ##
+##    Siân Phillips (sian.phillips@city.ac.uk)            ##
+##                                                        ##
+############################################################
+
 library(tidyverse)
 library(readxl)
 
+
 #### Data Cleaning ####
 
-# load participant data
+# load participant data #
 participantClose <- read_csv("walkthroughData/Walkthrough CM- Close Replication_May 31, 2026_18.06-2.csv")
 participantBallot <- read.csv("walkthroughData/Walkthrough CM- Ballot Maps_May 31, 2026_18.10.csv")
 
@@ -15,7 +27,8 @@ participantBallot <- participantBallot[ -c(1:30,79) ] %>% slice(3:n()) %>% mutat
 glimpse(participantClose)
 glimpse(participantBallot)
 
-# load question data
+
+# load question data #
 metadata <- read.csv("walkthroughData/CMRep_PilotData.csv")
 
 metadata <- metadata %>% 
@@ -32,13 +45,174 @@ metadata <- metadata %>%
 metaClose <- metadata %>% filter(studyType =='Close') %>% select(!c(studyType))
 metaBallot <- metadata %>% filter(studyType =='Conceptual') %>% select(!c(studyType))
 
-## CHANGE THIS FOR THE TWO DIFFERENT EXPERIMENTS 
+
+## ---- CHANGE THIS FOR THE TWO DIFFERENT EXPERIMENTS ---- ## 
 estimates <- participantClose
 trueVals <- metaClose
-
+## ------------------------------------------------------- ## 
 
 
 #### Errors and Midmeans ####
+
+# Calculate raw errors
+calc_rawErrors <- function(df, trueVals) {
+  errors <- matrix(, nrow = nrow(df), ncol = ncol(df)) # create blank matrix
+  for(i in 1:nrow(df)) { # loop through rows
+    for(j in 1:ncol(df)) { # loop through cols
+      errors[[i, j]] <- df[[i, j]] - trueVals[[j,2]] # fill correct space in matrix with raw error value
+    }}
+  return(errors)
+}
+
+# Calculate log absolute errors
+calcErrors <- function(df, trueVals) {
+  errors <- matrix(, nrow = nrow(df), ncol = ncol(df))
+  for(i in 1:nrow(df)) {
+    for(j in 1:ncol(df)) {
+      errors[[i, j]] <- log(abs(df[[i, j]] - trueVals[[j,2]]) + 0.125, base=2)  # fill correct space in matrix with log error value
+    }}
+  return(errors)
+}
+
+# Calculate the midmeans for each ratio (column)
+calcMidmeans <- function(df) {
+  midmean <- c() # create empty vector
+  for(i in 1:ncol(df)) { # loop through columns (ratios)
+    value <- mean(df[,i], trim = 0.25) # calculate midmean of column
+    midmean <- c(midmean, value) # add midmean to vector
+  }
+  return(midmean)
+}
+
+
+# get all chart types
+chartTypes <- sort(unique(trueVals$chartType))
+
+trueValsList <- list()
+estimatesList <- list()
+
+for(ct in chartTypes){
+  
+  tv <- filter(trueVals, chartType == ct)
+  
+  keep <- tv$judgement
+  
+  est <- estimates[, names(estimates) %in% keep]
+  
+  trueValsList[[paste0("T", ct)]] <- tv
+  estimatesList[[paste0("T", ct)]] <- est
+}
+
+errorList <- lapply(
+  chartTypes,
+  function(ct){
+    
+    calcErrors(
+      estimatesList[[paste0("T", ct)]],
+      trueValsList[[paste0("T", ct)]]
+    )
+    
+  }
+)
+
+names(errorList) <- paste0("T", chartTypes)
+
+
+midmeanList <- lapply(
+  errorList,
+  calcMidmeans
+)
+
+meanVec <- sapply(
+  midmeanList,
+  mean
+)
+
+
+allMeans <- data.frame(
+  chartType = names(meanVec),
+  mean = meanVec
+)
+
+
+#### Bootstrapping ####
+
+errorsList <- errorList
+
+n_types <- length(errorsList)
+
+B <- 1000
+
+bootMeans <- matrix(NA, B, n_types)
+
+for(b in 1:B){
+  
+  rows <- sample(
+    1:nrow(errorsList[[1]]),
+    size = nrow(errorsList[[1]]),
+    replace = TRUE
+  )
+  
+  for(t in 1:n_types){
+    
+    boot_sample <- errorsList[[t]][rows, ]
+    
+    bootMeans[b,t] <- mean(
+      calcMidmeans(boot_sample)
+    )
+  }
+}
+
+
+
+#### Inference ####
+
+# standard error
+apply(bootMeans,2,sd)
+
+# C.Is
+apply(bootMeans,2,quantile,c(0.025,0.975)) # finding central 95% of bootstrap estimates 
+
+allMeans
+
+cor(bootMeans) # calculate correlation coefficients
+
+
+
+#### Checking if bootstrap distribution is approximately multivariate normal ####
+
+# if doing what C&M describe ->
+# check the marginal distributions (each column of bootMeans).
+
+colnames(bootMeans) <- names(errorsList) # get names of chart types for plots 
+
+for(i in 1:n_types){
+  hist(bootMeans[,i], main = colnames(bootMeans)[i])
+}
+
+## Q-Q plots for all chart types
+# par(mfrow = c(ceiling(n_types/2), 2))
+for(i in 1:n_types){
+  
+  qqnorm(
+    bootMeans[,i],
+    main = colnames(bootMeans)[i]
+  )
+  
+  qqline(bootMeans[,i])
+}
+
+# scatter plots
+# for a multivariate normal distribution, points should be roughly elliptical
+pairs(bootMeans)
+
+
+
+
+
+#----------------------OLD CODE-----------------------------------------------#
+
+#### Errors and Midmeans  ####
 
 # Note: I've kept the estimates data in wide form since we need to 
 # keep record of the participants/all their guesses for bootstrapping
@@ -65,8 +239,8 @@ calc_rawErrors <- function(df, trueVals) {
   errors <- matrix(, nrow = nrow(df), ncol = ncol(df)) # create blank matrix
   for(i in 1:nrow(df)) { # loop through rows
     for(j in 1:ncol(df)) { # loop through cols
-    errors[[i, j]] <- df[[i, j]] - trueVals[[j,2]] # fill correct space in matrix with raw error value
-  }}
+      errors[[i, j]] <- df[[i, j]] - trueVals[[j,2]] # fill correct space in matrix with raw error value
+    }}
   return(errors)
 }
 T1rawErrors <- calc_rawErrors(type1, T1trueVals)
@@ -115,86 +289,7 @@ allMeans <- data.frame(T1mean, T2mean) %>%
 
 
 
-#### Bootstrapping ####
 
-# creates a blank matrix
-# 1000 rows, one per bootstrap
-# 2 columns, one per chart type
-bootMeans <- matrix(NA, 1000, 2)
-
-# repeat resampling process 1000 times
-for(b in 1:1000){
-  
-  rows <- sample(
-    1:nrow(T1errors), # choose from all participants (rows)
-    size = nrow(T1errors), # choose the same number as their are participants 
-    replace = TRUE # # allow repeats 
-  )
-  
-  # apply resampling to both chart types
-  # basically take the errors from the same rows i.e., participants, from the bootstrap 
-  boot_T1 <- T1errors[rows, ] 
-  boot_T2 <- T2errors[rows, ]
-  
-  # take midmeans across bootstrapped participants then take the mean of these midmeans
-  bootMeans[b,1] <- mean(calcMidmeans(boot_T1))
-  bootMeans[b,2] <- mean(calcMidmeans(boot_T2))
-}
-
-#### Bootstrapping for more than two types of chart ####
-
-errorsList <- list(
-  t1 = T1errors,
-  t2 = T2errors
-  # t3 =
-  # t4 =
-  # t5 =
-)
-
-n_types <- length(errorsList)
-B <- 1000
-bootMeans <- matrix(NA, B, n_types)
-
-for(b in 1:B){
-  
-  rows <- sample(
-    1:nrow(errorsList[[1]]), # choose from all participants (rows)
-    size = nrow(errorsList[[1]]), # choose the same number as their are participants
-    replace = TRUE # allow replacement
-  )
-  
-  for(t in 1:n_types){
-    
-    boot_sample <- errorsList[[t]][rows, ] # apply resampling to all chart types
-    
-    bootMeans[b, t] <- mean(calcMidmeans(boot_sample)) # take midmeans across bootstrapped participants then take the mean of these midmeans
-  }
-}
-
-
-
-#### Inference ####
-
-# standard error
-apply(bootMeans,2,sd)
-
-# C.Is
-apply(bootMeans,2,quantile,c(0.025,0.975)) # finding central 95% of bootstrap estimates 
-
-T1mean
-T2mean
-
-cor(bootMeans) # calculate correlation coefficients
-
-
-
-#### Checking if bootstrap distribution is approximately multivariate normal ####
-
-# if doing what C&M describe ->
-# check the marginal distributions (each column of bootMeans).
-
-hist(bootMeans[,1])
-hist(bootMeans[,2])
 
 # QQ plots for each bootstrap mean
 # if points lie roughly on the line, the marginal distribution is approximately normal
@@ -215,9 +310,4 @@ qqnorm(diff12,
        main = "T1 - T2")
 qqline(diff12)
 
-# scatter plots
-# for a multivariate normal distribution, points should be roughly elliptical
-pairs(bootMeans)
-
-
-
+#-----------------------------------------------------------------------------#
