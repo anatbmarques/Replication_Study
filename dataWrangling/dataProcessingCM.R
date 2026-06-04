@@ -20,8 +20,14 @@ participantClose <- read_csv("walkthroughData/Walkthrough CM- Close Replication_
 participantBallot <- read.csv("walkthroughData/Walkthrough CM- Ballot Maps_May 31, 2026_18.10.csv")
 
 # remove columns and rows to just get the answers
-participantClose <- participantClose[ -c(1:30,81) ] %>% slice(3:n()) %>% mutate(across(everything(), as.numeric))
-participantBallot <- participantBallot[ -c(1:30,79) ] %>% slice(3:n()) %>% mutate(across(everything(), as.numeric))
+participantClose <- participantClose[ -c(1:30,81) ] %>% 
+  slice(3:n()) %>% 
+  mutate(across(everything(), as.numeric)) %>%
+  rename(Q23 = Q23v) # weird thing that needs fixed
+
+participantBallot <- participantBallot[ -c(1:30,79) ] %>% 
+  slice(3:n()) %>% 
+  mutate(across(everything(), as.numeric))
 
 # check values are numeric
 glimpse(participantClose)
@@ -93,16 +99,17 @@ estimatesList <- list()
 
 for(ct in chartTypes){
   
-  tv <- filter(trueVals, chartType == ct)
+  tv <- filter(trueVals, chartType == ct) # filter for chart type
   
-  keep <- tv$judgement
+  keep <- tv$judgement # judgements only for this chart type 
   
-  est <- estimates[, names(estimates) %in% keep]
+  est <- estimates[, names(estimates) %in% keep] # get all participant estimates for these judgements 
   
-  trueValsList[[paste0("T", ct)]] <- tv
-  estimatesList[[paste0("T", ct)]] <- est
+  trueValsList[[paste0("T", ct)]] <- tv # add true values to list 
+  estimatesList[[paste0("T", ct)]] <- est # add estimates to list 
 }
 
+# calculate log absolute errors for all charts
 errorList <- lapply(
   chartTypes,
   function(ct){
@@ -117,18 +124,34 @@ errorList <- lapply(
 
 names(errorList) <- paste0("T", chartTypes)
 
-
+# list of midmeans for each chart type 
 midmeanList <- lapply(
   errorList,
   calcMidmeans
 )
 
+# vector of the mean for each chart type
 meanVec <- sapply(
   midmeanList,
   mean
 )
 
 
+# figure 13 data
+allMidmeans <- bind_rows(
+  lapply(seq_along(chartTypes), function(i){
+    
+    data.frame(
+      chartType = paste0("T", chartTypes[i]),
+      truePercent = trueValsList[[i]]$trueRatio,
+      midmeanLogError = midmeanList[[i]]
+    )
+    
+  })
+)
+
+
+# figure 16 data
 allMeans <- data.frame(
   chartType = names(meanVec),
   mean = meanVec
@@ -139,24 +162,25 @@ allMeans <- data.frame(
 
 errorsList <- errorList
 
-n_types <- length(errorsList)
+n_types <- length(errorsList) # this is either 5 or 8 
 
-B <- 1000
+B <- 1000 # number of samples to draw
 
-bootMeans <- matrix(NA, B, n_types)
+bootMeans <- matrix(NA, B, n_types) # create empty matrix 
 
 for(b in 1:B){
   
   rows <- sample(
-    1:nrow(errorsList[[1]]),
-    size = nrow(errorsList[[1]]),
-    replace = TRUE
+    1:nrow(errorsList[[1]]), # choose from all participant estimates 
+    size = nrow(errorsList[[1]]), # choose same number as sample size
+    replace = TRUE # with replacement
   )
   
   for(t in 1:n_types){
     
-    boot_sample <- errorsList[[t]][rows, ]
-    
+    boot_sample <- errorsList[[t]][rows, ] # place the selected rows into the boot sample
+  
+    # take mean of midmeans of boot sample and store
     bootMeans[b,t] <- mean(
       calcMidmeans(boot_sample)
     )
@@ -184,13 +208,15 @@ cor(bootMeans) # calculate correlation coefficients
 # if doing what C&M describe ->
 # check the marginal distributions (each column of bootMeans).
 
-colnames(bootMeans) <- names(errorsList) # get names of chart types for plots 
+colnames(bootMeans) <- names(errorsList) # get names of chart types just for plots 
 
 for(i in 1:n_types){
   hist(bootMeans[,i], main = colnames(bootMeans)[i])
+  abline(v=meanVec[i], col=2)
 }
 
-## Q-Q plots for all chart types
+## Q-Q plots for each bootstrap mean for all chart types
+# if points lie roughly on the line, the marginal distribution is approximately normal
 # par(mfrow = c(ceiling(n_types/2), 2))
 for(i in 1:n_types){
   
