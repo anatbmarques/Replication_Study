@@ -3,18 +3,38 @@ library(readxl)
 
 #### Data Cleaning ####
 
-# test 
-
-# load data
-dataClose <- read_csv("walkthroughData/Walkthrough CM- Close Replication_May 31, 2026_18.06-2.csv")
-dataBallot <- read.csv("walkthroughData/Walkthrough CM- Ballot Maps_May 31, 2026_18.10.csv")
+# load participant data
+participantClose <- read_csv("walkthroughData/Walkthrough CM- Close Replication_May 31, 2026_18.06-2.csv")
+participantBallot <- read.csv("walkthroughData/Walkthrough CM- Ballot Maps_May 31, 2026_18.10.csv")
 
 # remove columns and rows to just get the answers
-dataClose <- dataClose[ -c(1:30,81) ] %>% slice(3:n())
-dataBallot <- dataBallot[ -c(1:30,79) ] %>% slice(3:n())
+participantClose <- participantClose[ -c(1:30,81) ] %>% slice(3:n()) %>% mutate(across(everything(), as.numeric))
+participantBallot <- participantBallot[ -c(1:30,79) ] %>% slice(3:n()) %>% mutate(across(everything(), as.numeric))
 
-view(dataClose)
-view(dataBallot)
+# check values are numeric
+glimpse(participantClose)
+glimpse(participantBallot)
+
+# load question data
+metadata <- read.csv("walkthroughData/CMRep_PilotData.csv")
+
+metadata <- metadata %>% 
+  select(!c(X,imgURL, ImgName)) %>% # remove irrelevant columns
+  select(c(
+    studyType = 'Rep.St.Type', 
+    judgement = 'Qualtrics.order', 
+    chartType = 'Type', 
+    trueRatio = 'ratio')) %>% # rename columns
+  mutate(judgement = paste0("Q", judgement)) %>% # add 'Q' in front of number
+  mutate(chartType = as.numeric(sub("^T", "", chartType))) %>% # remove 'T'
+  mutate(trueRatio = round(trueRatio, 0)) # round ratios 
+  
+metaClose <- metadata %>% filter(studyType =='Close') %>% select(!c(studyType))
+metaBallot <- metadata %>% filter(studyType =='Conceptual') %>% select(!c(studyType))
+
+## CHANGE THIS FOR THE TWO DIFFERENT EXPERIMENTS 
+estimates <- participantClose
+trueVals <- metaClose
 
 
 
@@ -27,8 +47,8 @@ view(dataBallot)
 # trueVals <- read_excel("Documents/testDataCM.xlsx", sheet="trueVals")
 
 # I have changed the path based on where I have stored testDataCM in the repo - Sian
-estimates <- read_excel("dataWrangling/testDataCM.xlsx") 
-trueVals <- read_excel("dataWrangling/testDataCM.xlsx", sheet="trueVals")
+# estimates <- read_excel("dataWrangling/testDataCM.xlsx") 
+# trueVals <- read_excel("dataWrangling/testDataCM.xlsx", sheet="trueVals")
 
 # Since in wide form, need to be able to filter columns by chart type
 T1trueVals <- filter(trueVals, trueVals$chartType == 1)
@@ -198,5 +218,6 @@ qqline(diff12)
 # scatter plots
 # for a multivariate normal distribution, points should be roughly elliptical
 pairs(bootMeans)
+
 
 
