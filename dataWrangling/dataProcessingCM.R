@@ -11,11 +11,12 @@
 
 library(tidyverse)
 library(readxl)
+# library(dplyr)
 
 
 #### Data Cleaning ####
 
-# load participant data #
+# load participant data 
 participantClose <- read_csv("walkthroughData/Walkthrough CM- Close Replication_May 31, 2026_18.06-2.csv")
 participantBallot <- read.csv("walkthroughData/Walkthrough CM- Ballot Maps_May 31, 2026_18.10.csv")
 
@@ -149,14 +150,14 @@ allMidmeans <- bind_rows(
     
   })
 )
-
+write.csv(allMidmeans, 'walkthroughData/allMidemans.csv')
 
 # figure 16 data
 allMeans <- data.frame(
   chartType = names(meanVec),
   mean = meanVec
 )
-
+write.csv(allMeans, 'walkthroughData/allMeans.csv')
 
 #### Bootstrapping ####
 
