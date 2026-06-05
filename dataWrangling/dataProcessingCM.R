@@ -28,7 +28,12 @@ participantClose <- participantClose[ -c(1:30,81) ] %>%
 
 participantBallot <- participantBallot[ -c(1:30,79) ] %>% 
   slice(3:n()) %>% 
-  mutate(across(everything(), as.numeric))
+  mutate(across(everything(), as.numeric)) %>%
+  rename(Q23 = Q23v) %>% # weird thing that needs fixed
+  rename(Q36 = Q36.) %>%
+  rename(Q34 = Q34.) %>%
+  rename(Q29 = Q29.) %>%
+  rename(Q4 = Q4.)
 
 # check values are numeric
 glimpse(participantClose)
@@ -52,7 +57,7 @@ metadata <- metadata %>%
 # metaClose <- metadata %>% filter(studyType =='Close') %>% select(!c(studyType))
 metaBallot <- metadata %>% filter(studyType =='Conceptual') %>% select(!c(studyType))
 
-updatedClose <- read.csv("~/Documents/Replication_Study/walkthroughData/Updated_CMRep_PilotData.csv")
+updatedClose <- read.csv("walkthroughData/Updated_CMRep_PilotData.csv")
 
 updatedClose <- updatedClose %>% select(!c(imgURL, ImgName)) %>% # remove irrelevant columns
   select(c(
@@ -62,13 +67,14 @@ updatedClose <- updatedClose %>% select(!c(imgURL, ImgName)) %>% # remove irrele
     trueRatio = 'ratio')) %>% # rename columns
   mutate(judgement = paste0("Q", judgement)) %>% # add 'Q' in front of number
   mutate(chartType = as.numeric(sub("^T", "", chartType))) %>% # remove 'T'
-  mutate(trueRatio = round(trueRatio, 0)) # round ratios 
+  mutate(trueRatio = round(trueRatio, 0)) %>% # round ratios 
+  arrange(as.numeric(sub("Q", "", judgement)))
 
 metaClose <- updatedClose %>% select(!c(studyType))
 
 ## ---- CHANGE THIS FOR THE TWO DIFFERENT EXPERIMENTS ---- ## 
-estimates <- participantClose
-trueVals <- metaClose
+estimates <- participantBallot
+trueVals <- metaBallot
 ## ------------------------------------------------------- ## 
 
 
@@ -208,7 +214,7 @@ allMidmeans <- bind_rows(
     
   })
 )
-write.csv(allMidmeans, 'walkthroughData/allMidmeans.csv')
+# write.csv(allMidmeans, 'walkthroughData/allMidmeans.csv')
 
 # figure 16 data
 allMeans <- data.frame(
@@ -217,7 +223,7 @@ allMeans <- data.frame(
   x1 = ci[1,],
   x2 = ci[2,]
 )
-write.csv(allMeans, 'walkthroughData/allMeans.csv')
+write.csv(allMeans, 'walkthroughData/allMeansBallot.csv')
 
 
 
