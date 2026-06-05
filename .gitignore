@@ -11,3 +11,4 @@ cache/
 *_cache/
 
 .DS_Store
+.positai
