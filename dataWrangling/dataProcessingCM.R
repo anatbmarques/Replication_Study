@@ -49,9 +49,22 @@ metadata <- metadata %>%
   mutate(chartType = as.numeric(sub("^T", "", chartType))) %>% # remove 'T'
   mutate(trueRatio = round(trueRatio, 0)) # round ratios 
   
-metaClose <- metadata %>% filter(studyType =='Close') %>% select(!c(studyType))
+# metaClose <- metadata %>% filter(studyType =='Close') %>% select(!c(studyType))
 metaBallot <- metadata %>% filter(studyType =='Conceptual') %>% select(!c(studyType))
 
+updatedClose <- read.csv("~/Documents/Replication_Study/walkthroughData/Updated_CMRep_PilotData.csv")
+
+updatedClose <- updatedClose %>% select(!c(imgURL, ImgName)) %>% # remove irrelevant columns
+  select(c(
+    studyType = 'Rep.St.Type', 
+    judgement = 'Qualtrics.order', 
+    chartType = 'Type', 
+    trueRatio = 'ratio')) %>% # rename columns
+  mutate(judgement = paste0("Q", judgement)) %>% # add 'Q' in front of number
+  mutate(chartType = as.numeric(sub("^T", "", chartType))) %>% # remove 'T'
+  mutate(trueRatio = round(trueRatio, 0)) # round ratios 
+
+metaClose <- updatedClose %>% select(!c(studyType))
 
 ## ---- CHANGE THIS FOR THE TWO DIFFERENT EXPERIMENTS ---- ## 
 estimates <- participantClose
