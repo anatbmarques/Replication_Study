@@ -240,7 +240,6 @@ pairs(bootMeans)
 
 #### Bootstrapping Raw Errors (Fig 20) ####
 
-
 rawerrorList <- lapply(
   chartTypes,
   function(ct){
@@ -301,13 +300,13 @@ apply(rawbootMeans,2,sd)
 # C.Is
 rawci <- apply(rawbootMeans,2,quantile,c(0.025,0.975)) # finding central 95% of bootstrap estimates 
 
-allMeans
+raw_allMeans
 
 cor(rawbootMeans) # calculate correlation coefficients
 
 
 #### data for figures ####
-# figure 13 data
+# figure 18 data
 raw_allMidmeans <- bind_rows(
   lapply(seq_along(chartTypes), function(i){
     
@@ -321,7 +320,7 @@ raw_allMidmeans <- bind_rows(
 )
 write.csv(raw_allMidmeans, 'walkthroughData/raw_allMidmeans.csv')
 
-# figure 16 data
+# figure 20 data
 raw_allMeans <- data.frame(
   chartType = names(rawmeanVec),
   mean = rawmeanVec,
@@ -359,7 +358,23 @@ pairs(rawbootMeans)
 
 #### Bootstrapping Mean Differences (Fig 21) ####
 
+bootMeanDifference <- matrix(NA, B, n_comparisons)
 
+# find differences for all bootstrap means
+for(i in 1:B){
+  row_vec <- as.numeric(bootMeans[i,]) # combn function needs numeric vector
+  bootMeanDifference[i,] <- combn(row_vec, 2, function(x) (x[1] - x[2])) # creates matrix with pairs from row_vec, then applies function
+  colnames(bootMeanDifference) <- combn(colnames(bootMeans), 2, function(x) paste0(x[1], "vs", x[2])) # add column names to show which charts are being compared
+}
+
+# standard error
+apply(bootMeanDifference,2,sd)
+
+# C.Is
+diff_ci <- apply(bootMeanDifference,2,quantile,c(0.025,0.975)) # finding central 95% of bootstrap estimates 
+
+
+cor(bootMeanDifference) # calculate correlation coefficients
 
 
 
