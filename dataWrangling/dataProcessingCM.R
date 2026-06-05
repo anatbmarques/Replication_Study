@@ -326,7 +326,7 @@ raw_allMidmeans <- bind_rows(
     data.frame(
       chartType = paste0("T", chartTypes[i]),
       truePercent = trueValsList[[i]]$trueRatio,
-      midmeanLogError = rawmidmeanList[[i]]
+      midmeanRawError = rawmidmeanList[[i]]
     )
     
   })
@@ -377,7 +377,7 @@ bootMeanDifference <- matrix(NA, B, n_comparisons)
 for(i in 1:B){
   row_vec <- as.numeric(bootMeans[i,]) # combn function needs numeric vector
   bootMeanDifference[i,] <- combn(row_vec, 2, function(x) (x[1] - x[2])) # creates matrix with pairs from row_vec, then applies function
-  colnames(bootMeanDifference) <- combn(colnames(bootMeans), 2, function(x) paste0(x[1], "vs", x[2])) # add column names to show which charts are being compared
+  colnames(bootMeanDifference) <- combn(colnames(bootMeans), 2, function(x) paste0(x[1], "&", x[2])) # add column names to show which charts are being compared
 }
 
 # standard error
@@ -388,6 +388,65 @@ diff_ci <- apply(bootMeanDifference,2,quantile,c(0.025,0.975)) # finding central
 
 
 cor(bootMeanDifference) # calculate correlation coefficients
+
+actual_meanDiff <- combn(meanVec, 2, function(x) (x[1] - x[2])) 
+names(actual_meanDiff) <- combn(names(meanVec), 2, function(x) paste0(x[1], "&", x[2])) 
+
+
+# fig 21 - without repeats
+all_meanDiffs <- data.frame(
+  first_chartType = substr(names(actual_meanDiff), 1,2),
+  comparison_chartType = substr(names(actual_meanDiff), 4,5),
+  mean_diffs = actual_meanDiff,
+  x1 = diff_ci[1,],
+  x2 = diff_ci[2,]
+)
+write.csv(all_meanDiffs, 'walkthroughData/all_meanDiffs_noreps.csv')
+
+# fig 21 - with repeats (all combinations so each faceted plot has 4 comparisons)
+# calculate reversed comparisons (e.g., type 2 with type 1)
+all_meanDiffs_rev <- data.frame(
+  first_chartType = all_meanDiffs$comparison_chartType, # reverse so comparison is now first
+  comparison_chartType = all_meanDiffs$first_chartType,
+  mean_diffs = -all_meanDiffs$mean_diffs, # negate difference (a-b now b-a)
+  x1 = -all_meanDiffs$x2, # negating CIs (since mean now opposite difference, CI lower is now -upper and upper -lower)*
+  x2 = -all_meanDiffs$x1
+)
+
+all_meanDiffs_full <- rbind(all_meanDiffs, all_meanDiffs_rev) # join original comparisons with reversed ones so have all comparisons
+write.csv(all_meanDiffs_full, 'walkthroughData/all_meanDiffs_reps.csv')
+#* e.g., CI of (-1, 5) for value of A-B = 5-2 = 3. B-A now -3, so CI (-5, 1).
+
+
+
+# might not be a need to check normality of mean differences, since these are just bootstrap means (which have already been checked).
+# also C&M don't report any normality checks. but for completeness:
+
+n_combinations <- choose(length(bootMeans[1,]), 2)
+
+for(i in 1:n_combinations){
+  hist(bootMeanDifference[,i], main = colnames(bootMeanDifference)[i])
+  abline(v=actual_meanDiff[i], col=2)
+}
+
+## Q-Q plots for each bootstrap mean for all chart types
+# if points lie roughly on the line, the marginal distribution is approximately normal
+# par(mfrow = c(ceiling(n_types/2), 2))
+for(i in 1:n_combinations){
+  
+  qqnorm(
+    bootMeanDifference[,i],
+    main = colnames(bootMeanDifference)[i]
+  )
+  
+  qqline(bootMeanDifference[,i])
+}
+
+# scatter plots
+# for a multivariate normal distribution, points should be roughly elliptical
+pairs(bootMeanDifference)
+
+
 
 
 
