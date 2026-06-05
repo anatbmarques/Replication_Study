@@ -63,12 +63,12 @@ trueVals <- metaClose
 
 # Calculate raw errors
 calc_rawErrors <- function(df, trueVals) {
-  errors <- matrix(, nrow = nrow(df), ncol = ncol(df)) # create blank matrix
+  rawErrors <- matrix(, nrow = nrow(df), ncol = ncol(df)) # create blank matrix
   for(i in 1:nrow(df)) { # loop through rows
     for(j in 1:ncol(df)) { # loop through cols
-      errors[[i, j]] <- df[[i, j]] - trueVals[[j,2]] # fill correct space in matrix with raw error value
+      rawErrors[[i, j]] <- df[[i, j]] - trueVals[[j,3]] # fill correct space in matrix with raw error value
     }}
-  return(errors)
+  return(rawErrors)
 }
 
 # Calculate log absolute errors
@@ -76,7 +76,7 @@ calcErrors <- function(df, trueVals) {
   errors <- matrix(, nrow = nrow(df), ncol = ncol(df))
   for(i in 1:nrow(df)) {
     for(j in 1:ncol(df)) {
-      errors[[i, j]] <- log(abs(df[[i, j]] - trueVals[[j,2]]) + 0.125, base=2)  # fill correct space in matrix with log error value
+      errors[[i, j]] <- log(abs(df[[i, j]] - trueVals[[j,3]]) + 0.125, base=2)  # fill correct space in matrix with log error value
     }}
   return(errors)
 }
@@ -195,7 +195,7 @@ allMidmeans <- bind_rows(
     
   })
 )
-write.csv(allMidmeans, 'walkthroughData/allMidemans.csv')
+write.csv(allMidmeans, 'walkthroughData/allMidmeans.csv')
 
 # figure 16 data
 allMeans <- data.frame(
@@ -236,6 +236,132 @@ for(i in 1:n_types){
 # scatter plots
 # for a multivariate normal distribution, points should be roughly elliptical
 pairs(bootMeans)
+
+
+#### Bootstrapping Raw Errors (Fig 20) ####
+
+
+rawerrorList <- lapply(
+  chartTypes,
+  function(ct){
+    
+    calc_rawErrors(
+      estimatesList[[paste0("T", ct)]],
+      trueValsList[[paste0("T", ct)]]
+    )
+    
+  }
+)
+
+names(rawerrorList) <- paste0("T", chartTypes)
+
+# list of midmeans for each chart type 
+rawmidmeanList <- lapply(
+  rawerrorList,
+  calcMidmeans
+)
+
+# vector of the mean for each chart type
+rawmeanVec <- sapply(
+  rawmidmeanList,
+  mean
+)
+
+rawerrorsList <- rawerrorList
+
+raw_n_types <- length(rawerrorsList) # this is either 5 or 8 
+
+B <- 1000 # number of samples to draw
+
+rawbootMeans <- matrix(NA, B, raw_n_types) # create empty matrix 
+
+for(b in 1:B){
+  
+  rows <- sample(
+    1:nrow(rawerrorsList[[1]]), # choose from all participant estimates 
+    size = nrow(rawerrorsList[[1]]), # choose same number as sample size
+    replace = TRUE # with replacement
+  )
+  
+  for(t in 1:n_types){
+    
+    raw_boot_sample <- rawerrorsList[[t]][rows, ] # place the selected rows into the boot sample
+    
+    # take mean of midmeans of boot sample and store
+    rawbootMeans[b,t] <- mean(
+      calcMidmeans(raw_boot_sample)
+    )
+  }
+}
+
+
+# standard error
+apply(rawbootMeans,2,sd)
+
+# C.Is
+rawci <- apply(rawbootMeans,2,quantile,c(0.025,0.975)) # finding central 95% of bootstrap estimates 
+
+allMeans
+
+cor(rawbootMeans) # calculate correlation coefficients
+
+
+#### data for figures ####
+# figure 13 data
+raw_allMidmeans <- bind_rows(
+  lapply(seq_along(chartTypes), function(i){
+    
+    data.frame(
+      chartType = paste0("T", chartTypes[i]),
+      truePercent = trueValsList[[i]]$trueRatio,
+      midmeanLogError = rawmidmeanList[[i]]
+    )
+    
+  })
+)
+write.csv(raw_allMidmeans, 'walkthroughData/raw_allMidmeans.csv')
+
+# figure 16 data
+raw_allMeans <- data.frame(
+  chartType = names(rawmeanVec),
+  mean = rawmeanVec,
+  x1 = rawci[1,],
+  x2 = rawci[2,]
+)
+write.csv(raw_allMeans, 'walkthroughData/raw_allMeans.csv')
+
+
+
+colnames(rawbootMeans) <- names(rawerrorsList) # get names of chart types just for plots 
+
+for(i in 1:n_types){
+  hist(rawbootMeans[,i], main = colnames(rawbootMeans)[i])
+  abline(v=rawmeanVec[i], col=2)
+}
+
+## Q-Q plots for each bootstrap mean for all chart types
+# if points lie roughly on the line, the marginal distribution is approximately normal
+# par(mfrow = c(ceiling(n_types/2), 2))
+for(i in 1:n_types){
+  
+  qqnorm(
+    rawbootMeans[,i],
+    main = colnames(rawbootMeans)[i]
+  )
+  
+  qqline(rawbootMeans[,i])
+}
+
+# scatter plots
+# for a multivariate normal distribution, points should be roughly elliptical
+pairs(rawbootMeans)
+
+
+#### Bootstrapping Mean Differences (Fig 21) ####
+
+
+
+
 
 
 
