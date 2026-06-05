@@ -6,9 +6,11 @@
 
 This repository contains supplementary materila for *Graphical Perception Replication Study*, which consists of:
 - [README.md](README.md): which describes the stimuli generation, analyses from the study using R code and the associated outputs.
-- Stimuli and how it was generated  
-- Data from the study
-- [dataWrangling/](dataWrangling/): Analysis code
+- [data/study_data](data/study_data):
+- [data/output_data](data/output_data):
+- [src/dataProcessingCM.R](src/dataProcessingCM.R): Analysis code
+- [images/]: Images of the stimuli
+- How the stimuli was generated  
 - Output from the anlysis, including code and figures  
 
 ## Stimuli 
