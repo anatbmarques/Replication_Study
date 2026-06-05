@@ -15,8 +15,8 @@ library(readxl)
 #### -------------------------- Data Cleaning ----------------------------- ####
 
 # load participant data 
-participantClose <- read_csv("walkthroughData/Walkthrough CM- Close Replication_May 31, 2026_18.06-2.csv")
-participantBallot <- read.csv("walkthroughData/Walkthrough CM- Ballot Maps_May 31, 2026_18.10.csv")
+participantClose <- read.csv("data/study_data/participant_close.csv")
+participantBallot <- read.csv("data/study_data/participant_ballot.csv")
 
 # remove columns and rows to just get the answers
 participantClose <- participantClose[ -c(1:30,81) ] %>% 
@@ -33,15 +33,15 @@ participantBallot <- participantBallot[ -c(1:30,79) ] %>%
   rename(Q29 = Q29.) %>%
   rename(Q4 = Q4.)
 
-# check values are numeric
+# check values and columns
 glimpse(participantClose)
 glimpse(participantBallot)
 
 
-# load question data #
-metadata <- read.csv("walkthroughData/CMRep_PilotData.csv")
+# load question data 
+metadata <- read.csv("data/study_data/metadata_both.csv")
 
-metadata <- metadata %>% 
+metaBallot <- metadata %>% 
   select(!c(X,imgURL, ImgName)) %>% # remove irrelevant columns
   select(c(
     studyType = 'Rep.St.Type', 
@@ -50,14 +50,15 @@ metadata <- metadata %>%
     trueRatio = 'ratio')) %>% # rename columns
   mutate(judgement = paste0("Q", judgement)) %>% # add 'Q' in front of number
   mutate(chartType = as.numeric(sub("^T", "", chartType))) %>% # remove 'T'
-  mutate(trueRatio = round(trueRatio, 0)) # round ratios 
-  
+  mutate(trueRatio = round(trueRatio, 0)) %>% 
+  filter(studyType =='Conceptual') %>% 
+  select(!c(studyType))
+
 # metaClose <- metadata %>% filter(studyType =='Close') %>% select(!c(studyType))
-metaBallot <- metadata %>% filter(studyType =='Conceptual') %>% select(!c(studyType))
 
-updatedClose <- read.csv("walkthroughData/Updated_CMRep_PilotData.csv")
+metaUpdated <- read.csv("data/study_data/metadata_close_updated.csv")
 
-updatedClose <- updatedClose %>% select(!c(imgURL, ImgName)) %>% # remove irrelevant columns
+metaClose <- metaUpdated %>% select(!c(imgURL, ImgName)) %>% # remove irrelevant columns
   select(c(
     studyType = 'Rep.St.Type', 
     judgement = 'Qualtrics.order', 
@@ -66,17 +67,18 @@ updatedClose <- updatedClose %>% select(!c(imgURL, ImgName)) %>% # remove irrele
   mutate(judgement = paste0("Q", judgement)) %>% # add 'Q' in front of number
   mutate(chartType = as.numeric(sub("^T", "", chartType))) %>% # remove 'T'
   mutate(trueRatio = round(trueRatio, 0)) %>% # round ratios 
-  arrange(as.numeric(sub("Q", "", judgement)))
+  arrange(as.numeric(sub("Q", "", judgement))) %>% 
+  select(!c(studyType))
 
-metaClose <- updatedClose %>% select(!c(studyType))
+#### ---------------------------------------------------------------------- ####
 
-## ---- CHANGE THIS FOR THE TWO DIFFERENT EXPERIMENTS ---- ## 
+## -------------- CHANGE THIS FOR THE TWO DIFFERENT EXPERIMENTS ------------- ## 
 estimates <- participantBallot
 trueVals <- metaBallot
-## ------------------------------------------------------- ## 
+## -------------------------------------------------------------------------- ## 
 
 
-#### Errors and Midmeans ####
+#### ------------------------- Errors and Midmeans ------------------------ ####
 
 # Calculate raw errors
 calc_rawErrors <- function(df, trueVals) {
@@ -154,8 +156,9 @@ meanVec <- sapply(
   mean
 )
 
+#### ---------------------------------------------------------------------- ####
 
-#### Bootstrapping ####
+#### -------------------------- Bootstrapping ----------------------------- ####
 
 errorsList <- errorList
 
@@ -176,7 +179,7 @@ for(b in 1:B){
   for(t in 1:n_types){
     
     boot_sample <- errorsList[[t]][rows, ] # place the selected rows into the boot sample
-  
+    
     # take mean of midmeans of boot sample and store
     bootMeans[b,t] <- mean(
       calcMidmeans(boot_sample)
@@ -194,8 +197,6 @@ apply(bootMeans,2,sd)
 # C.Is
 ci <- apply(bootMeans,2,quantile,c(0.025,0.975)) # finding central 95% of bootstrap estimates 
 
-allMeans
-
 cor(bootMeans) # calculate correlation coefficients
 
 
@@ -212,7 +213,7 @@ allMidmeans <- bind_rows(
     
   })
 )
-# write.csv(allMidmeans, 'walkthroughData/allMidmeans.csv')
+# write.csv(allMidmeans, 'data/output_data/allMidmeans?.csv')
 
 # figure 16 data
 allMeans <- data.frame(
@@ -221,7 +222,7 @@ allMeans <- data.frame(
   x1 = ci[1,],
   x2 = ci[2,]
 )
-write.csv(allMeans, 'walkthroughData/allMeansBallot.csv')
+# write.csv(allMeans, 'data/output_data/allMeans?.csv')
 
 
 
@@ -317,8 +318,6 @@ apply(rawbootMeans,2,sd)
 # C.Is
 rawci <- apply(rawbootMeans,2,quantile,c(0.025,0.975)) # finding central 95% of bootstrap estimates 
 
-raw_allMeans
-
 cor(rawbootMeans) # calculate correlation coefficients
 
 
@@ -335,7 +334,7 @@ raw_allMidmeans <- bind_rows(
     
   })
 )
-write.csv(raw_allMidmeans, 'walkthroughData/raw_allMidmeans.csv')
+# write.csv(raw_allMidmeans, 'walkthroughData/raw_allMidmeans?.csv')
 
 # figure 20 data
 raw_allMeans <- data.frame(
@@ -344,7 +343,7 @@ raw_allMeans <- data.frame(
   x1 = rawci[1,],
   x2 = rawci[2,]
 )
-write.csv(raw_allMeans, 'walkthroughData/raw_allMeans.csv')
+# write.csv(raw_allMeans, 'walkthroughData/raw_allMeans?.csv')
 
 
 
@@ -405,7 +404,7 @@ all_meanDiffs <- data.frame(
   x1 = diff_ci[1,],
   x2 = diff_ci[2,]
 )
-write.csv(all_meanDiffs, 'walkthroughData/all_meanDiffs_noreps.csv')
+# write.csv(all_meanDiffs, 'walkthroughData/all_meanDiffs_noreps?.csv')
 
 # fig 21 - with repeats (all combinations so each faceted plot has 4 comparisons)
 # calculate reversed comparisons (e.g., type 2 with type 1)
@@ -418,7 +417,7 @@ all_meanDiffs_rev <- data.frame(
 )
 
 all_meanDiffs_full <- rbind(all_meanDiffs, all_meanDiffs_rev) # join original comparisons with reversed ones so have all comparisons
-write.csv(all_meanDiffs_full, 'walkthroughData/all_meanDiffs_reps.csv')
+# write.csv(all_meanDiffs_full, 'walkthroughData/all_meanDiffs_reps?.csv')
 #* e.g., CI of (-1, 5) for value of A-B = 5-2 = 3. B-A now -3, so CI (-5, 1).
 
 
