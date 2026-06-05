@@ -391,7 +391,6 @@ all_meanDiffs <- data.frame(
 write.csv(all_meanDiffs, 'walkthroughData/all_meanDiffs_noreps.csv')
 
 # fig 21 - with repeats (all combinations so each faceted plot has 4 comparisons)
-
 # calculate reversed comparisons (e.g., type 2 with type 1)
 all_meanDiffs_rev <- data.frame(
   first_chartType = all_meanDiffs$comparison_chartType, # reverse so comparison is now first
@@ -403,7 +402,40 @@ all_meanDiffs_rev <- data.frame(
 
 all_meanDiffs_full <- rbind(all_meanDiffs, all_meanDiffs_rev) # join original comparisons with reversed ones so have all comparisons
 write.csv(all_meanDiffs_full, 'walkthroughData/all_meanDiffs_reps.csv')
-#* e.g., CI of [-1, 5] for value of A-B = 5-2 = 3. B-A now -3, so CI [-5, 1].
+#* e.g., CI of (-1, 5) for value of A-B = 5-2 = 3. B-A now -3, so CI (-5, 1).
+
+# might not be a need to check normality of mean differences, since these are just bootstrap means (which have already been checked).
+# also C&M don't report any normality checks. but for completeness:
+
+n_combinations <- choose(length(bootMeans[1,]), 2)
+
+for(i in 1:n_combinations){
+  hist(bootMeanDifference[,i], main = colnames(bootMeanDifference)[i])
+  abline(v=actual_meanDiff[i], col=2)
+}
+
+## Q-Q plots for each bootstrap mean for all chart types
+# if points lie roughly on the line, the marginal distribution is approximately normal
+# par(mfrow = c(ceiling(n_types/2), 2))
+for(i in 1:n_combinations){
+  
+  qqnorm(
+    bootMeanDifference[,i],
+    main = colnames(bootMeanDifference)[i]
+  )
+  
+  qqline(bootMeanDifference[,i])
+}
+
+# scatter plots
+# for a multivariate normal distribution, points should be roughly elliptical
+pairs(bootMeanDifference)
+
+
+
+
+
+
 
 
 
