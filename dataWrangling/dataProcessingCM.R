@@ -313,7 +313,7 @@ raw_allMidmeans <- bind_rows(
     data.frame(
       chartType = paste0("T", chartTypes[i]),
       truePercent = trueValsList[[i]]$trueRatio,
-      midmeanLogError = rawmidmeanList[[i]]
+      midmeanRawError = rawmidmeanList[[i]]
     )
     
   })
