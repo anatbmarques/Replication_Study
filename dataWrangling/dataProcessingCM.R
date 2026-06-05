@@ -364,7 +364,7 @@ bootMeanDifference <- matrix(NA, B, n_comparisons)
 for(i in 1:B){
   row_vec <- as.numeric(bootMeans[i,]) # combn function needs numeric vector
   bootMeanDifference[i,] <- combn(row_vec, 2, function(x) (x[1] - x[2])) # creates matrix with pairs from row_vec, then applies function
-  colnames(bootMeanDifference) <- combn(colnames(bootMeans), 2, function(x) paste0(x[1], "vs", x[2])) # add column names to show which charts are being compared
+  colnames(bootMeanDifference) <- combn(colnames(bootMeans), 2, function(x) paste0(x[1], "&", x[2])) # add column names to show which charts are being compared
 }
 
 # standard error
@@ -375,6 +375,20 @@ diff_ci <- apply(bootMeanDifference,2,quantile,c(0.025,0.975)) # finding central
 
 
 cor(bootMeanDifference) # calculate correlation coefficients
+
+actual_meanDiff <- combn(meanVec, 2, function(x) (x[1] - x[2])) 
+names(actual_meanDiff) <- combn(names(meanVec), 2, function(x) paste0(x[1], "&", x[2])) 
+
+
+# fig 21 - without repeats
+all_meanDiffs <- data.frame(
+  first_chartType = substr(names(actual_meanDiff), 1,2),
+  comparison_chartType = substr(names(actual_meanDiff), 4,5),
+  mean_diffs = actual_meanDiff,
+  x1 = diff_ci[1,],
+  x2 = diff_ci[2,]
+)
+write.csv(all_meanDiffs, 'walkthroughData/all_meanDiffs_noreps.csv')
 
 
 
