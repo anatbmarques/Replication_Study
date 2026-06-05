@@ -11,10 +11,8 @@
 
 library(tidyverse)
 library(readxl)
-# library(dplyr)
 
-
-#### Data Cleaning ####
+#### -------------------------- Data Cleaning ----------------------------- ####
 
 # load participant data 
 participantClose <- read_csv("walkthroughData/Walkthrough CM- Close Replication_May 31, 2026_18.06-2.csv")
