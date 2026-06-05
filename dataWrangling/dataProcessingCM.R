@@ -390,9 +390,20 @@ all_meanDiffs <- data.frame(
 )
 write.csv(all_meanDiffs, 'walkthroughData/all_meanDiffs_noreps.csv')
 
+# fig 21 - with repeats (all combinations so each faceted plot has 4 comparisons)
 
+# calculate reversed comparisons (e.g., type 2 with type 1)
+all_meanDiffs_rev <- data.frame(
+  first_chartType = all_meanDiffs$comparison_chartType, # reverse so comparison is now first
+  comparison_chartType = all_meanDiffs$first_chartType,
+  mean_diffs = -all_meanDiffs$mean_diffs, # negate difference (a-b now b-a)
+  x1 = -all_meanDiffs$x2, # negating CIs (since mean now opposite difference, CI lower is now -upper and upper -lower)*
+  x2 = -all_meanDiffs$x1
+)
 
-
+all_meanDiffs_full <- rbind(all_meanDiffs, all_meanDiffs_rev) # join original comparisons with reversed ones so have all comparisons
+write.csv(all_meanDiffs_full, 'walkthroughData/all_meanDiffs_reps.csv')
+#* e.g., CI of [-1, 5] for value of A-B = 5-2 = 3. B-A now -3, so CI [-5, 1].
 
 
 
