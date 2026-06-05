@@ -404,6 +404,8 @@ all_meanDiffs_full <- rbind(all_meanDiffs, all_meanDiffs_rev) # join original co
 write.csv(all_meanDiffs_full, 'walkthroughData/all_meanDiffs_reps.csv')
 #* e.g., CI of (-1, 5) for value of A-B = 5-2 = 3. B-A now -3, so CI (-5, 1).
 
+
+
 # might not be a need to check normality of mean differences, since these are just bootstrap means (which have already been checked).
 # also C&M don't report any normality checks. but for completeness:
 
