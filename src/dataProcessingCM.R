@@ -437,8 +437,6 @@ write.csv(all_meanDiffs_full, paste0('data/output_data/all_meanDiffs_reps_', EXP
 # might not be a need to check normality of mean differences, since these are just bootstrap means (which have already been checked).
 # also C&M don't report any normality checks. but for completeness:
 
-n_comparisons <- choose(length(bootMeans[1,]), 2)
-
 for(i in 1:n_comparisons){
   hist(bootMeanDifference[,i], main = colnames(bootMeanDifference)[i])
   abline(v=actual_meanDiff[i], col=2)
