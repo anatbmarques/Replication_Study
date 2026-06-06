@@ -384,6 +384,8 @@ pairs(rawbootMeans)
 
 #### Bootstrapping Mean Differences (Fig 21) ####
 
+n_comparisons <- choose(length(bootMeans[1,]), 2)
+
 bootMeanDifference <- matrix(NA, B, n_comparisons)
 
 # find differences for all bootstrap means
@@ -435,9 +437,9 @@ write.csv(all_meanDiffs_full, paste0('data/output_data/all_meanDiffs_reps_', EXP
 # might not be a need to check normality of mean differences, since these are just bootstrap means (which have already been checked).
 # also C&M don't report any normality checks. but for completeness:
 
-n_combinations <- choose(length(bootMeans[1,]), 2)
+n_comparisons <- choose(length(bootMeans[1,]), 2)
 
-for(i in 1:n_combinations){
+for(i in 1:n_comparisons){
   hist(bootMeanDifference[,i], main = colnames(bootMeanDifference)[i])
   abline(v=actual_meanDiff[i], col=2)
 }
@@ -445,7 +447,7 @@ for(i in 1:n_combinations){
 ## Q-Q plots for each bootstrap mean for all chart types
 # if points lie roughly on the line, the marginal distribution is approximately normal
 # par(mfrow = c(ceiling(n_types/2), 2))
-for(i in 1:n_combinations){
+for(i in 1:n_comparisons){
   
   qqnorm(
     bootMeanDifference[,i],
