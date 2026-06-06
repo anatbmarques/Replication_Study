@@ -74,9 +74,20 @@ metaClose <- metaUpdated %>% select(!c(imgURL, ImgName)) %>% # remove irrelevant
   select(!c(studyType))
 
 
-## -------------- CHANGE THIS FOR THE TWO DIFFERENT EXPERIMENTS ------------- ## 
-estimates <- participantClose
-trueVals <- metaClose
+## -------------------- CHANGE THIS TO SWITCH EXPERIMENTS ------------------- ## 
+
+# ── CONFIG ──────────────────────────────────────────────────────────────────
+EXPERIMENT <- "ballot"  # change to "close"/"ballot" to switch experiments
+# ────────────────────────────────────────────────────────────────────────────
+
+experiment_config <- list(
+  close  = list(estimates = participantClose, trueVals = metaClose),
+  ballot = list(estimates = participantBallot, trueVals = metaBallot)
+)
+
+cfg     <- experiment_config[[EXPERIMENT]]
+estimates <- cfg$estimates
+trueVals  <- cfg$trueVals
 ## -------------------------------------------------------------------------- ## 
 
 
@@ -214,7 +225,7 @@ allMidmeans <- bind_rows(
     
   })
 )
-# write.csv(allMidmeans, 'data/output_data/allMidmeans?.csv')
+write.csv(allMidmeans, paste0('data/output_data/allMidmeans_', EXPERIMENT, '.csv'))
 
 # figure 16 data
 allMeans <- data.frame(
@@ -223,8 +234,7 @@ allMeans <- data.frame(
   x1 = ci[1,],
   x2 = ci[2,]
 )
-# write.csv(allMeans, 'data/output_data/allMeans.csv')
-
+write.csv(allMeans, paste0('data/output_data/allMeans_', EXPERIMENT, '.csv'))
 
 
 #### Checking if bootstrap distribution is approximately multivariate normal ####
@@ -335,7 +345,7 @@ raw_allMidmeans <- bind_rows(
     
   })
 )
-# write.csv(raw_allMidmeans, 'data/output_data/raw_allMidmeans?.csv')
+write.csv(raw_allMidmeans, paste0('data/output_data/raw_allMidmeans_', EXPERIMENT, '.csv'))
 
 # figure 20 data
 raw_allMeans <- data.frame(
@@ -344,8 +354,7 @@ raw_allMeans <- data.frame(
   x1 = rawci[1,],
   x2 = rawci[2,]
 )
-# write.csv(raw_allMeans, 'data/output_data/raw_allMeans?.csv')
-
+write.csv(raw_allMeans, paste0('data/output_data/raw_allMeans_', EXPERIMENT, '.csv'))
 
 
 colnames(rawbootMeans) <- names(rawerrorsList) # get names of chart types just for plots 
@@ -405,7 +414,7 @@ all_meanDiffs <- data.frame(
   x1 = diff_ci[1,],
   x2 = diff_ci[2,]
 )
-# write.csv(all_meanDiffs, 'data/output_data/all_meanDiffs_noreps?.csv')
+write.csv(all_meanDiffs, paste0('data/output_data/all_meanDiffs_noreps_', EXPERIMENT, '.csv'))
 
 # fig 21 - with repeats (all combinations so each faceted plot has 4 comparisons)
 # calculate reversed comparisons (e.g., type 2 with type 1)
@@ -418,7 +427,7 @@ all_meanDiffs_rev <- data.frame(
 )
 
 all_meanDiffs_full <- rbind(all_meanDiffs, all_meanDiffs_rev) # join original comparisons with reversed ones so have all comparisons
-# write.csv(all_meanDiffs_full, 'data/output_data/all_meanDiffs_reps?.csv')
+write.csv(all_meanDiffs_full, paste0('data/output_data/all_meanDiffs_reps_', EXPERIMENT, '.csv'))
 #* e.g., CI of (-1, 5) for value of A-B = 5-2 = 3. B-A now -3, so CI (-5, 1).
 
 
