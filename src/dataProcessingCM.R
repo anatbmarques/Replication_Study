@@ -22,7 +22,10 @@ participantBallot <- read.csv("data/study_data/participant_ballot.csv")
 participantClose <- participantClose[ -c(1:30,81) ] %>% 
   slice(3:n()) %>% 
   mutate(across(everything(), as.numeric)) %>%
-  rename(Q23 = Q23v) # weird thing that needs fixed
+  rename(Q23 = Q23v) %>%  
+  rename(Q36 = Q36.) %>%
+  rename(Q34 = Q34.) %>%
+  rename(Q29 = Q29.)
 
 participantBallot <- participantBallot[ -c(1:30,79) ] %>% 
   slice(3:n()) %>% 
@@ -70,11 +73,10 @@ metaClose <- metaUpdated %>% select(!c(imgURL, ImgName)) %>% # remove irrelevant
   arrange(as.numeric(sub("Q", "", judgement))) %>% 
   select(!c(studyType))
 
-#### ---------------------------------------------------------------------- ####
 
 ## -------------- CHANGE THIS FOR THE TWO DIFFERENT EXPERIMENTS ------------- ## 
-estimates <- participantBallot
-trueVals <- metaBallot
+estimates <- participantClose
+trueVals <- metaClose
 ## -------------------------------------------------------------------------- ## 
 
 
@@ -156,7 +158,6 @@ meanVec <- sapply(
   mean
 )
 
-#### ---------------------------------------------------------------------- ####
 
 #### -------------------------- Bootstrapping ----------------------------- ####
 
@@ -200,7 +201,7 @@ ci <- apply(bootMeans,2,quantile,c(0.025,0.975)) # finding central 95% of bootst
 cor(bootMeans) # calculate correlation coefficients
 
 
-#### data for figures ####
+#### Data for figures ####
 # figure 13 data
 allMidmeans <- bind_rows(
   lapply(seq_along(chartTypes), function(i){
@@ -222,7 +223,7 @@ allMeans <- data.frame(
   x1 = ci[1,],
   x2 = ci[2,]
 )
-# write.csv(allMeans, 'data/output_data/allMeans?.csv')
+# write.csv(allMeans, 'data/output_data/allMeans.csv')
 
 
 
@@ -321,7 +322,7 @@ rawci <- apply(rawbootMeans,2,quantile,c(0.025,0.975)) # finding central 95% of 
 cor(rawbootMeans) # calculate correlation coefficients
 
 
-#### data for figures ####
+#### Data for figures ####
 # figure 18 data
 raw_allMidmeans <- bind_rows(
   lapply(seq_along(chartTypes), function(i){
@@ -334,7 +335,7 @@ raw_allMidmeans <- bind_rows(
     
   })
 )
-# write.csv(raw_allMidmeans, 'walkthroughData/raw_allMidmeans?.csv')
+# write.csv(raw_allMidmeans, 'data/output_data/raw_allMidmeans?.csv')
 
 # figure 20 data
 raw_allMeans <- data.frame(
@@ -343,7 +344,7 @@ raw_allMeans <- data.frame(
   x1 = rawci[1,],
   x2 = rawci[2,]
 )
-# write.csv(raw_allMeans, 'walkthroughData/raw_allMeans?.csv')
+# write.csv(raw_allMeans, 'data/output_data/raw_allMeans?.csv')
 
 
 
@@ -404,7 +405,7 @@ all_meanDiffs <- data.frame(
   x1 = diff_ci[1,],
   x2 = diff_ci[2,]
 )
-# write.csv(all_meanDiffs, 'walkthroughData/all_meanDiffs_noreps?.csv')
+# write.csv(all_meanDiffs, 'data/output_data/all_meanDiffs_noreps?.csv')
 
 # fig 21 - with repeats (all combinations so each faceted plot has 4 comparisons)
 # calculate reversed comparisons (e.g., type 2 with type 1)
@@ -417,7 +418,7 @@ all_meanDiffs_rev <- data.frame(
 )
 
 all_meanDiffs_full <- rbind(all_meanDiffs, all_meanDiffs_rev) # join original comparisons with reversed ones so have all comparisons
-# write.csv(all_meanDiffs_full, 'walkthroughData/all_meanDiffs_reps?.csv')
+# write.csv(all_meanDiffs_full, 'data/output_data/all_meanDiffs_reps?.csv')
 #* e.g., CI of (-1, 5) for value of A-B = 5-2 = 3. B-A now -3, so CI (-5, 1).
 
 
@@ -448,113 +449,3 @@ for(i in 1:n_combinations){
 # scatter plots
 # for a multivariate normal distribution, points should be roughly elliptical
 pairs(bootMeanDifference)
-
-
-
-
-
-
-
-
-
-#----------------------OLD CODE-----------------------------------------------#
-
-#### Errors and Midmeans  ####
-
-# Note: I've kept the estimates data in wide form since we need to 
-# keep record of the participants/all their guesses for bootstrapping
-
-# estimates <- read_excel("Documents/testDataCM.xlsx") 
-# trueVals <- read_excel("Documents/testDataCM.xlsx", sheet="trueVals")
-
-# I have changed the path based on where I have stored testDataCM in the repo - Sian
-# estimates <- read_excel("dataWrangling/testDataCM.xlsx") 
-# trueVals <- read_excel("dataWrangling/testDataCM.xlsx", sheet="trueVals")
-
-# Since in wide form, need to be able to filter columns by chart type
-T1trueVals <- filter(trueVals, trueVals$chartType == 1)
-T1keep <-T1trueVals$judgement
-type1 <- estimates[,(names(estimates) %in% T1keep)]
-
-T2trueVals <- filter(trueVals, trueVals$chartType == 2)
-T2keep <-T2trueVals$judgement
-type2 <- estimates[,(names(estimates) %in% T2keep)]
-
-
-# Calculate raw errors
-calc_rawErrors <- function(df, trueVals) {
-  errors <- matrix(, nrow = nrow(df), ncol = ncol(df)) # create blank matrix
-  for(i in 1:nrow(df)) { # loop through rows
-    for(j in 1:ncol(df)) { # loop through cols
-      errors[[i, j]] <- df[[i, j]] - trueVals[[j,2]] # fill correct space in matrix with raw error value
-    }}
-  return(errors)
-}
-T1rawErrors <- calc_rawErrors(type1, T1trueVals)
-T2rawErrors <- calc_rawErrors(type2, T2trueVals)
-
-# Calculate log absolute errors
-calcErrors <- function(df, trueVals) {
-  errors <- matrix(, nrow = nrow(df), ncol = ncol(df))
-  for(i in 1:nrow(df)) {
-    for(j in 1:ncol(df)) {
-      errors[[i, j]] <- log(abs(df[[i, j]] - trueVals[[j,2]]) + 0.125, base=2)  # fill correct space in matrix with log error value
-    }}
-  return(errors)
-}
-T1errors <- calcErrors(type1, T1trueVals)
-T2errors <- calcErrors(type2, T2trueVals)
-
-# Calculate the midmeans for each ratio (column)
-calcMidmeans <- function(df) {
-  midmean <- c() # create empty vector
-  for(i in 1:ncol(df)) { # loop through columns (ratios)
-    value <- mean(df[,i], trim = 0.25) # calculate midmean of column
-    midmean <- c(midmean, value) # add midmean to vector
-  }
-  return(midmean)
-}
-T1midmeans <- calcMidmeans(T1errors)
-T2midmeans <- calcMidmeans(T2errors)
-
-# Calculate mean for each chart type
-T1mean <- mean(T1midmeans)
-T2mean <- mean(T2midmeans)
-
-# Some tidying so in correct structure for plotting...
-## Figure 13
-T1fig13 <- data.frame(T1trueVals$trueRatio, T1midmeans) %>% 
-  rename(truePercent = T1trueVals.trueRatio, midmeanLogError = T1midmeans)
-T2fig13 <- data.frame(T2trueVals$trueRatio, T2midmeans) %>% 
-  rename(truePercent = T2trueVals.trueRatio, midmeanLogError = T2midmeans)
-allMidmeans <- bind_rows(T1fig13, T2fig13, .id = "chartType")
-
-## Figure 16
-allMeans <- data.frame(T1mean, T2mean) %>% 
-  rename(t1 = T1mean, t2 = T2mean) %>%
-  pivot_longer(everything(), names_to = "chartType", values_to = "mean")
-
-
-
-
-
-# QQ plots for each bootstrap mean
-# if points lie roughly on the line, the marginal distribution is approximately normal
-par(mfrow = c(1, 2))
-
-qqnorm(bootMeans[,1], main = "T1 bootstrap means")
-qqline(bootMeans[,1])
-
-qqnorm(bootMeans[,2], main = "T2 bootstrap means")
-qqline(bootMeans[,2])
-
-# QQ plots of linear combinations
-# if these also look approximately straight, that's evidence for multivariate normality
-diff12 <- bootMeans[,1] - bootMeans[,2]
-# sum12 <- bootMeans[,1] + bootMeans[,2]
-
-qqnorm(diff12,
-       main = "T1 - T2")
-qqline(diff12)
-
-#-----------------------------------------------------------------------------#
