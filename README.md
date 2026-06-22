@@ -24,8 +24,8 @@ The study uses two types of stimuli.
 The close replication reproduces the position-length experiment from *Graphical perception: Theory, experimentation, and application to the development of graphical methods* \[[1](#cleveland1984)\]. Participants are asked to compare lengths of the shaded bars. The shaded bars vary in ratio difference and position across the grouped bars and stacked bars. Two example stimuli can be seen below.
 
 <p float="left">
-  <img src="https://github.com/anatbmarques/Replication_Study/blob/main/images/CloseReplicationStudy_ShadedBars/CMImgSB01.jpg?raw=true" width="500" />
-  <img src="https://github.com/anatbmarques/Replication_Study/blob/main/images/CloseReplicationStudy_ShadedBars/CMImgSB32.jpg?raw=true" width="500" /> 
+  <img src="https://github.com/anatbmarques/Replication_Study/blob/main/images/CloseReplicationStudy_ShadedBars/CMImgSB01.jpg?raw=true" width="300" />
+  <img src="https://github.com/anatbmarques/Replication_Study/blob/main/images/CloseReplicationStudy_ShadedBars/CMImgSB32.jpg?raw=true" width="300" /> 
 </p>
 
 ### Conceptual Replication:
