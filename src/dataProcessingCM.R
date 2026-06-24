@@ -64,7 +64,7 @@ metaClose <- metaClose %>% select(!c(imgURL, ImgName)) %>% # remove irrelevant c
 ## -------------------- CHANGE THIS TO SWITCH EXPERIMENTS ------------------- ## 
 
 # ── CONFIG ──────────────────────────────────────────────────────────────────
-EXPERIMENT <- "close"  # change to "close"/"ballot" to switch experiments
+EXPERIMENT <- "ballot"  # change to "close"/"ballot" to switch experiments
 # ────────────────────────────────────────────────────────────────────────────
 
 experiment_config <- list(
