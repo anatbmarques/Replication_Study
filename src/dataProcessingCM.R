@@ -2,7 +2,7 @@
 ##  Title: Data Wrangling for Graphical Perception study  ##
 ##  Date: 04/06/2026                                      ##
 ##  Authors:                                              ##
-##    Katie Grive (Katie.Grieve@citystgeorges.ac.uk)      ##
+##    Katie Grieve (Katie.Grieve@citystgeorges.ac.uk)      ##
 ##    Ana Marques (Ana.Marques@citystgeorges.ac.uk)       ##
 ##    Oluwatobiloba Oke (Tobi.Oke@citystgeorges.ac.uk)    ##
 ##    Siân Phillips (sian.phillips@city.ac.uk)            ##
@@ -15,26 +15,17 @@ library(readxl)
 #### -------------------------- Data Cleaning ----------------------------- ####
 
 # load participant data 
-participantClose <- read.csv("data/study_data/participant_close.csv")
-participantBallot <- read.csv("data/study_data/participant_ballot.csv")
+participantClose <- read.csv("data/study_data/final_close.csv")
+participantBallot <- read.csv("data/study_data/final_conceptual.csv")
 
 # remove columns and rows to just get the answers
-participantClose <- participantClose[ -c(1:30,81) ] %>% 
+participantClose <- participantClose[ -c(1:17) ] %>% 
   slice(3:n()) %>% 
-  mutate(across(everything(), as.numeric)) %>%
-  rename(Q23 = Q23v) %>%  
-  rename(Q36 = Q36.) %>%
-  rename(Q34 = Q34.) %>%
-  rename(Q29 = Q29.)
+  mutate(across(everything(), as.numeric))
 
-participantBallot <- participantBallot[ -c(1:30,79) ] %>% 
+participantBallot <- participantBallot[ -c(1:17) ] %>% 
   slice(3:n()) %>% 
-  mutate(across(everything(), as.numeric)) %>%
-  rename(Q23 = Q23v) %>% # weird thing that needs fixed
-  rename(Q36 = Q36.) %>%
-  rename(Q34 = Q34.) %>%
-  rename(Q29 = Q29.) %>%
-  rename(Q4 = Q4.)
+  mutate(across(everything(), as.numeric))
 
 # check values and columns
 glimpse(participantClose)
@@ -42,10 +33,10 @@ glimpse(participantBallot)
 
 
 # load question data 
-metadata <- read.csv("data/study_data/metadata_both.csv")
+metaBallot <- read.csv("data/study_data/final_metadata_conceptual.csv")
 
-metaBallot <- metadata %>% 
-  select(!c(X,imgURL, ImgName)) %>% # remove irrelevant columns
+metaBallot <- metaBallot %>% 
+  select(!c(imgURL, ImgName)) %>% # remove irrelevant columns
   select(c(
     studyType = 'Rep.St.Type', 
     judgement = 'Qualtrics.order', 
@@ -53,15 +44,12 @@ metaBallot <- metadata %>%
     trueRatio = 'ratio')) %>% # rename columns
   mutate(judgement = paste0("Q", judgement)) %>% # add 'Q' in front of number
   mutate(chartType = as.numeric(sub("^T", "", chartType))) %>% # remove 'T'
-  mutate(trueRatio = round(trueRatio, 0)) %>% 
-  filter(studyType =='Conceptual') %>% 
+  arrange(as.numeric(sub("Q", "", judgement))) %>% 
   select(!c(studyType))
 
-# metaClose <- metadata %>% filter(studyType =='Close') %>% select(!c(studyType))
+metaClose <- read.csv("data/study_data/final_metadata_close.csv")
 
-metaUpdated <- read.csv("data/study_data/metadata_close_updated.csv")
-
-metaClose <- metaUpdated %>% select(!c(imgURL, ImgName)) %>% # remove irrelevant columns
+metaClose <- metaClose %>% select(!c(imgURL, ImgName)) %>% # remove irrelevant columns
   select(c(
     studyType = 'Rep.St.Type', 
     judgement = 'Qualtrics.order', 
@@ -69,7 +57,6 @@ metaClose <- metaUpdated %>% select(!c(imgURL, ImgName)) %>% # remove irrelevant
     trueRatio = 'ratio')) %>% # rename columns
   mutate(judgement = paste0("Q", judgement)) %>% # add 'Q' in front of number
   mutate(chartType = as.numeric(sub("^T", "", chartType))) %>% # remove 'T'
-  mutate(trueRatio = round(trueRatio, 0)) %>% # round ratios 
   arrange(as.numeric(sub("Q", "", judgement))) %>% 
   select(!c(studyType))
 
@@ -77,7 +64,7 @@ metaClose <- metaUpdated %>% select(!c(imgURL, ImgName)) %>% # remove irrelevant
 ## -------------------- CHANGE THIS TO SWITCH EXPERIMENTS ------------------- ## 
 
 # ── CONFIG ──────────────────────────────────────────────────────────────────
-EXPERIMENT <- "ballot"  # change to "close"/"ballot" to switch experiments
+EXPERIMENT <- "close"  # change to "close"/"ballot" to switch experiments
 # ────────────────────────────────────────────────────────────────────────────
 
 experiment_config <- list(
@@ -225,7 +212,7 @@ allMidmeans <- bind_rows(
     
   })
 )
-write.csv(allMidmeans, paste0('data/output_data/allMidmeans_', EXPERIMENT, '.csv'))
+write.csv(allMidmeans, paste0('data/output_data/final_allMidmeans_', EXPERIMENT, '.csv'))
 
 # figure 16 data
 allMeans <- data.frame(
@@ -234,7 +221,7 @@ allMeans <- data.frame(
   x1 = ci[1,],
   x2 = ci[2,]
 )
-write.csv(allMeans, paste0('data/output_data/allMeans_', EXPERIMENT, '.csv'))
+write.csv(allMeans, paste0('data/output_data/final_allMeans_', EXPERIMENT, '.csv'))
 
 
 #### Checking if bootstrap distribution is approximately multivariate normal ####
@@ -345,7 +332,7 @@ raw_allMidmeans <- bind_rows(
     
   })
 )
-write.csv(raw_allMidmeans, paste0('data/output_data/raw_allMidmeans_', EXPERIMENT, '.csv'))
+write.csv(raw_allMidmeans, paste0('data/output_data/final_raw_allMidmeans_', EXPERIMENT, '.csv'))
 
 # figure 20 data
 raw_allMeans <- data.frame(
@@ -354,7 +341,7 @@ raw_allMeans <- data.frame(
   x1 = rawci[1,],
   x2 = rawci[2,]
 )
-write.csv(raw_allMeans, paste0('data/output_data/raw_allMeans_', EXPERIMENT, '.csv'))
+write.csv(raw_allMeans, paste0('data/output_data/final_raw_allMeans_', EXPERIMENT, '.csv'))
 
 
 colnames(rawbootMeans) <- names(rawerrorsList) # get names of chart types just for plots 
@@ -416,7 +403,7 @@ all_meanDiffs <- data.frame(
   x1 = diff_ci[1,],
   x2 = diff_ci[2,]
 )
-write.csv(all_meanDiffs, paste0('data/output_data/all_meanDiffs_noreps_', EXPERIMENT, '.csv'))
+write.csv(all_meanDiffs, paste0('data/output_data/final_all_meanDiffs_noreps_', EXPERIMENT, '.csv'))
 
 # fig 21 - with repeats (all combinations so each faceted plot has 4 comparisons)
 # calculate reversed comparisons (e.g., type 2 with type 1)
@@ -429,7 +416,7 @@ all_meanDiffs_rev <- data.frame(
 )
 
 all_meanDiffs_full <- rbind(all_meanDiffs, all_meanDiffs_rev) # join original comparisons with reversed ones so have all comparisons
-write.csv(all_meanDiffs_full, paste0('data/output_data/all_meanDiffs_reps_', EXPERIMENT, '.csv'))
+write.csv(all_meanDiffs_full, paste0('data/output_data/final_all_meanDiffs_reps_', EXPERIMENT, '.csv'))
 #* e.g., CI of (-1, 5) for value of A-B = 5-2 = 3. B-A now -3, so CI (-5, 1).
 
 
