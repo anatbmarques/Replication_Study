@@ -476,7 +476,7 @@ midmeanVecT5 <- allMidmeans %>%
 cohen.d(midmeanVecT5$midmeanLogError, midmeanVecT1$midmeanLogError) ## largest difference
 cohen.d(midmeanVecT4$midmeanLogError, midmeanVecT2$midmeanLogError) ## smallest position-length difference
 
-### Repeat for raw absolute errors (to address any log interpretation issues)
+### Repeat for raw absolute errors (to address any log interpretations) - first calculate abs vals
 
 calc_raw_absErrors <- function(df, trueVals) {
   raw_absErrors <- matrix(, nrow = nrow(df), ncol = ncol(df)) # create blank matrix
