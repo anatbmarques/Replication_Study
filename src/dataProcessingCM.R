@@ -70,7 +70,7 @@ metaClose <- metaClose %>% select(!c(imgURL, ImgName)) %>% # remove irrelevant c
 ## -------------------- CHANGE THIS TO SWITCH EXPERIMENTS ------------------- ## 
 
 # ── CONFIG ──────────────────────────────────────────────────────────────────
-EXPERIMENT <- "ballot"  # change to "close"/"ballot" to switch experiments
+EXPERIMENT <- "close"  # change to "close"/"ballot" to switch experiments
 # ────────────────────────────────────────────────────────────────────────────
 
 experiment_config <- list(
@@ -452,3 +452,92 @@ for(i in 1:n_comparisons){
 # scatter plots
 # for a multivariate normal distribution, points should be roughly elliptical
 pairs(bootMeanDifference)
+
+
+#### Effect Sizes ####
+
+library(effsize)
+
+midmeanVecT1 <- allMidmeans %>%
+  filter(allMidmeans$chartType == "T1")
+
+midmeanVecT2 <- allMidmeans %>%
+  filter(allMidmeans$chartType == "T2")
+
+midmeanVecT3 <- allMidmeans %>%
+  filter(allMidmeans$chartType == "T3")
+
+midmeanVecT4 <- allMidmeans %>%
+  filter(allMidmeans$chartType == "T4")
+
+midmeanVecT5 <- allMidmeans %>%
+  filter(allMidmeans$chartType == "T5")
+
+cohen.d(midmeanVecT5$midmeanLogError, midmeanVecT1$midmeanLogError) ## largest difference
+cohen.d(midmeanVecT4$midmeanLogError, midmeanVecT2$midmeanLogError) ## smallest position-length difference
+
+### Repeat for raw absolute errors (to address any log interpretation issues)
+
+calc_raw_absErrors <- function(df, trueVals) {
+  raw_absErrors <- matrix(, nrow = nrow(df), ncol = ncol(df)) # create blank matrix
+  for(i in 1:nrow(df)) { # loop through rows
+    for(j in 1:ncol(df)) { # loop through cols
+      raw_absErrors[[i, j]] <- abs(df[[i, j]] - trueVals[[j,3]]) # fill correct space in matrix with raw error value
+    }}
+  return(raw_absErrors)
+}
+
+raw_abs_errorList <- lapply(
+  chartTypes,
+  function(ct){
+    
+    calc_raw_absErrors(
+      estimatesList[[paste0("T", ct)]],
+      trueValsList[[paste0("T", ct)]]
+    )
+    
+  }
+)
+
+names(raw_abs_errorList) <- paste0("T", chartTypes)
+
+raw_abs_midmeanList <- lapply(
+  raw_abs_errorList,
+  calcMidmeans
+)
+
+raw_abs_allMidmeans <- bind_rows(
+  lapply(seq_along(chartTypes), function(i){
+    
+    data.frame(
+      chartType = paste0("T", chartTypes[i]),
+      truePercent = trueValsList[[i]]$trueRatio,
+      midmean_absRawError = raw_abs_midmeanList[[i]]
+    )
+    
+  })
+)
+
+raw_abs_meanVec <- sapply(
+  raw_abs_midmeanList,
+  mean
+)
+
+rawmidmeanVecT1 <-raw_abs_allMidmeans %>% 
+  filter(raw_abs_allMidmeans$chartType == "T1")
+
+rawmidmeanVecT2 <- raw_abs_allMidmeans %>%
+  filter(raw_abs_allMidmeans$chartType == "T2")
+
+rawmidmeanVecT3 <- raw_abs_allMidmeans %>%
+  filter(raw_abs_allMidmeans$chartType == "T3")
+
+rawmidmeanVecT4 <- raw_abs_allMidmeans %>%
+  filter(raw_abs_allMidmeans$chartType == "T4")
+
+rawmidmeanVecT5 <- raw_abs_allMidmeans %>%
+  filter(raw_abs_allMidmeans$chartType == "T5")
+
+cohen.d(rawmidmeanVecT5$midmean_absRawError, rawmidmeanVecT1$midmean_absRawError) ## largest difference
+cohen.d(rawmidmeanVecT4$midmean_absRawError, rawmidmeanVecT2$midmean_absRawError) ## smallest position-length difference
+
