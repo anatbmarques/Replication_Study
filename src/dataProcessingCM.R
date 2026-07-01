@@ -16,7 +16,7 @@ library(readxl)
 
 # load participant data 
 participantClose <- read.csv("data/study_data/final_close.csv")
-participantCloseExclude <- read.csv("data/study_data/final_close_zeroexcluded.csv")
+participantCloseExcludeS1 <- read.csv("data/study_data/final_s1exclude_close.csv")
 participantBallot <- read.csv("data/study_data/final_conceptual.csv")
 
 # remove columns and rows to just get the answers
@@ -24,7 +24,7 @@ participantClose <- participantClose[ -c(1:17) ] %>%
   slice(3:n()) %>% 
   mutate(across(everything(), as.numeric))
 
-participantCloseExclude <- participantCloseExclude[ -c(1:17) ] %>% 
+participantCloseExcludeS1 <- participantCloseExcludeS1[ -c(1:17) ] %>% 
   slice(3:n()) %>% 
   mutate(across(everything(), as.numeric))
 
@@ -34,7 +34,7 @@ participantBallot <- participantBallot[ -c(1:17) ] %>%
 
 # check values and columns
 glimpse(participantClose)
-glimpse(participantCloseExclude)
+glimpse(participantCloseExcludeS1)
 glimpse(participantBallot)
 
 
@@ -70,13 +70,13 @@ metaClose <- metaClose %>% select(!c(imgURL, ImgName)) %>% # remove irrelevant c
 ## -------------------- CHANGE THIS TO SWITCH EXPERIMENTS ------------------- ## 
 
 # ── CONFIG ──────────────────────────────────────────────────────────────────
-EXPERIMENT <- "close"  # change to "close"/"ballot" to switch experiments
+EXPERIMENT <- "close_exclude"  # change to "close"/"ballot" to switch experiments
 # ────────────────────────────────────────────────────────────────────────────
 
 experiment_config <- list(
   close  = list(estimates = participantClose, trueVals = metaClose),
   ballot = list(estimates = participantBallot, trueVals = metaBallot),
-  close_exclude  = list(estimates = participantCloseExclude, trueVals = metaClose)
+  close_exclude  = list(estimates = participantCloseExcludeS1, trueVals = metaClose)
 )
 
 cfg     <- experiment_config[[EXPERIMENT]]
