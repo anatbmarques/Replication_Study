@@ -22,7 +22,7 @@ This repository contains supplementary materila for *Graphical Perception Replic
 - [A6: GitHub Repository with Final Close Replication Stimuli](https://github.com/anatbmarques/Replication_Study/tree/main/images/CloseReplicationStudy_ShadedBars)
 - [A7: Practice Question Examples](https://observablehq.com/d/852dd16991ddbbbd)
 - [A8: Randomised Data Generation - Conceptual Replication](https://observablehq.com/d/7b15c1e047eae1b1)
-- [A9: Conceptual Replication Approach - Stimuli](https://observablehq.com/d/5f7cbfa780505edb)
+- [A9: Conceptual Replication Stimuli](https://observablehq.com/d/5f7cbfa780505edb)
 - [A10: GitHub Repository with Final Conceptual Replication Stimuli](https://github.com/anatbmarques/Replication_Study/tree/main/images/ConceptualReplicationStudy)
 - [A11: Randomised Data Generation - Close Replication](https://observablehq.com/d/07b5e225a9ea4056)
 - [A12: Brainstorming Conceptual Chart Types](https://observablehq.com/d/5059c2e9c4804551)
@@ -30,12 +30,12 @@ This repository contains supplementary materila for *Graphical Perception Replic
 - [A14: Other Replication Study Methods](https://observablehq.com/d/eb6a45baa9afcfea)
 - [A15: Analysis Code File](https://github.com/anatbmarques/Replication_Study/blob/main/src/dataProcessingCM.R)
 - [A16: Stats Glossary](https://observablehq.com/d/4ac30f0a992a4232)
-- [A17: Testing Structure](https://observablehq.com/d/0088f10748ee2c40)
+- [A17: Testing Structure Diagram](https://observablehq.com/d/0088f10748ee2c40)
 - [A18: Participant Crossover Consideration](https://observablehq.com/d/1787ef1c1b10334d)
 - [A19: Prolific and Qualtrics Set-Up](https://observablehq.com/d/e0bca575925dff5c)
 - [A20: Normality Checks](https://observablehq.com/d/857ab9c96045d168)
 - [A21: Systematic Outlier Exclusion](https://observablehq.com/d/f05421c7ed1a764f)
-- [A22: Replication study (TASK group) Ethics Draft](https://observablehq.com/d/58b675b843ed4954)
+- [A22: Ethics Draft (18/05)](https://observablehq.com/d/58b675b843ed4954)
 
 ## Stimuli 
 The study uses two types of stimuli.
