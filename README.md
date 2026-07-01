@@ -14,21 +14,28 @@ This repository contains supplementary materila for *Graphical Perception Replic
 **Links to external Observable notebooks:**    
 **[Final Report]()**
 
-- [A(#): Conceptual Replication Approach - Stimuli]()
-- [A(#): Methods used in other replication studies]
-- [A(#): Practice question examples]
-- [A(#): Changes to the original stimuli]
-- [A(#): Testing structure]
-- [A(#): Normality Checks]
-- [A(#): Replication Study (TASK): Pre-registration]
-- [A(#): Replication study (TASK group) Ethics Draft]
-- [A(#): Stats Glossary]
-- [A(#): Randomised Data Generation - Conceptual Replication]
-- [A(#): Randomised Data Generation - Close Replication]
-- [A(#): Participant Crossover Considerations]
-- [A(#): Participant Sample Size Determination]
-- [A(#): Brainstorming Conceptual Chart Types]
-- [A(#): Systematic Outlier Exclusion]
+- [A1: Pre-Registration](https://observablehq.com/d/0b5110c5fc75f74e)
+- [A2: GitHub Repository 'Tasks' Board](https://github.com/users/anatbmarques/projects/5)
+- [A3: GitHub Repository 'Timelines' Board](https://github.com/users/anatbmarques/projects/3)
+- [A4: Ideas on Replication Direction](https://observablehq.com/d/563366bcb91318d8)
+- [A5: Changes to the Original Stimuli](https://observablehq.com/d/73f82e7afb4ed653)
+- [A6: GitHub Repository with Final Close Replication Stimuli](https://github.com/anatbmarques/Replication_Study/tree/main/images/CloseReplicationStudy_ShadedBars)
+- [A7: Practice Question Examples](https://observablehq.com/d/852dd16991ddbbbd)
+- [A8: Randomised Data Generation - Conceptual Replication](https://observablehq.com/d/7b15c1e047eae1b1)
+- [A9: Conceptual Replication Approach - Stimuli](https://observablehq.com/d/5f7cbfa780505edb)
+- [A10: GitHub Repository with Final Conceptual Replication Stimuli](https://github.com/anatbmarques/Replication_Study/tree/main/images/ConceptualReplicationStudy)
+- [A11: Randomised Data Generation - Close Replication](https://observablehq.com/d/07b5e225a9ea4056)
+- [A12: Brainstorming Conceptual Chart Types](https://observablehq.com/d/5059c2e9c4804551)
+- [A13: Participant Sample Size Determination](https://observablehq.com/d/f6cad0fef47dd467)
+- [A14: Other Replication Study Methods](https://observablehq.com/d/eb6a45baa9afcfea)
+- [A15: Analysis Code File](https://github.com/anatbmarques/Replication_Study/blob/main/src/dataProcessingCM.R)
+- [A16: Stats Glossary](https://observablehq.com/d/4ac30f0a992a4232)
+- [A17: Testing Structure](https://observablehq.com/d/0088f10748ee2c40)
+- [A18: Participant Crossover Consideration](https://observablehq.com/d/1787ef1c1b10334d)
+- [A19: Prolific and Qualtrics Set-Up](https://observablehq.com/d/e0bca575925dff5c)
+- [A20: Normality Checks](https://observablehq.com/d/857ab9c96045d168)
+- [A21: Systematic Outlier Exclusion](https://observablehq.com/d/f05421c7ed1a764f)
+- [A22: Replication study (TASK group) Ethics Draft](https://observablehq.com/d/58b675b843ed4954)
 
 ## Stimuli 
 The study uses two types of stimuli.
