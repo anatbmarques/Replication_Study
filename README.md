@@ -5,13 +5,13 @@
 *Siân Phillips (sian.phillips@city.ac.uk)*   
 
 This repository contains supplementary materila for *Graphical Perception Replication Study*, which consists of:
-- [README.md](README.md): which describes the stimuli generation, analyses from the study using R code and the associated outputs.
+- [README.md](README.md): which describes the stimuli and provides links to repository items and external notebooks which detail our approach.
 - [data/study_data](data/study_data): metadata about the questions/stimuli and data collected from participants.
 - [data/output_data](data/output_data): data produced in the analysis, used to created statistical figures.
 - [src/dataProcessingCM.R](src/dataProcessingCM.R): code to analyse the output data.
 - [images/](/images): images of the stimuli shown to participants.
 
-**ToBeAdded (links to observable notebooks):**
+**Links to external Observable notebooks:**
 - How the input data was generated 
 - How the stimuli was generated  
 - Output figures from the anlysis
