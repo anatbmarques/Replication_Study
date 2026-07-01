@@ -11,11 +11,24 @@ This repository contains supplementary materila for *Graphical Perception Replic
 - [src/dataProcessingCM.R](src/dataProcessingCM.R): code to analyse the output data.
 - [images/](/images): images of the stimuli shown to participants.
 
-**Links to external Observable notebooks:**
-- How the input data was generated 
-- How the stimuli was generated  
-- Output figures from the anlysis
-- Results
+**Links to external Observable notebooks:**    
+**[Final Report]()**
+
+- [A(#): Conceptual Replication Approach - Stimuli]()
+- [A(#): Methods used in other replication studies]
+- [A(#): Practice question examples]
+- [A(#): Changes to the original stimuli]
+- [A(#): Testing structure]
+- [A(#): Normality Checks]
+- [A(#): Replication Study (TASK): Pre-registration]
+- [A(#): Replication study (TASK group) Ethics Draft]
+- [A(#): Stats Glossary]
+- [A(#): Randomised Data Generation - Conceptual Replication]
+- [A(#): Randomised Data Generation - Close Replication]
+- [A(#): Participant Crossover Considerations]
+- [A(#): Participant Sample Size Determination]
+- [A(#): Brainstorming Conceptual Chart Types]
+- [A(#): Systematic Outlier Exclusion]
 
 ## Stimuli 
 The study uses two types of stimuli.
