@@ -12,7 +12,7 @@ This repository contains supplementary materila for *Graphical Perception Replic
 - [images/](/images): images of the stimuli shown to participants.
 
 **Links to external Observable notebooks:**    
-**[Final Report]()**
+### **[Final Report]()**
 
 - [A1: Pre-Registration](https://observablehq.com/d/0b5110c5fc75f74e)
 - [A2: GitHub Repository 'Tasks' Board](https://github.com/users/anatbmarques/projects/5)
